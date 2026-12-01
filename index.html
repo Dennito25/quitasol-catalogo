@@ -154,3 +154,68 @@ const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 try{SND=localStorage.getItem("snd")!="0"}catch(e){}
 function au(){if(!SND)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume().catch(()=>{});return AC}catch(e){return null}}
 function tone(f,d,v,t){const a=au();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+(t||0);o.type="sine";o.frequency.setValueAtTime(f,T);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(v,T+.012);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(a.destination);o.start(T);o.stop(T+d+.03)}catch(e){}}
+const sTap=()=>tone(1400,.05,.03),sOk=()=>{tone(1319,.09,.035);tone(1760,.14,.03,.07)},sSw=()=>{tone(1568,.18,.035);tone(2093,.22,.025,.07);tone(2637,.25,.018,.14)};
+function glint(b){if(RM)return;b.classList.remove("gl");void b.offsetWidth;b.classList.add("gl");setTimeout(()=>b.classList.remove("gl"),520)}
+function cur_(){return P.filter(x=>cat=="Todas"||x.c==cat).sort((a,b)=>ord=="a"?a.p-b.p:b.p-a.p)}
+function spark(){if(RM)return;const bx=document.getElementById("bx").getBoundingClientRect(),g=["✦","✧","✦","✧","✦"];for(let i=0;i<7;i++){const s=document.createElement("span");s.className="sp";s.textContent=g[i%5];s.style.left=(bx.left+8+Math.random()*(bx.width-24))+"px";s.style.top=(bx.top+8+Math.random()*Math.min(bx.height,bx.width)*.9)+"px";s.style.fontSize=(11+Math.random()*10)+"px";s.style.animationDelay=(Math.random()*.25)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function nav(d){const x=P.find(y=>y.id==CURID);if(!x)return;const n=1+(x.g||[]).length;if(n<2)return;sSw();open_(CURID,(IX+d+n)%n);const im=document.querySelector("#bx img");if(im&&!RM)im.classList.add(d>0?"sr":"sl");spark()}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.chip,.add,.c,.gear,#cb,.ab,.zb");if(!b||b.id=="sb")return;const imp=b.matches(".btn.m,.add,#cb");imp?sOk():sTap();if(imp)glint(b)},{passive:true});
+const lbE=document.getElementById("lb");
+lbE.addEventListener("pointerdown",e=>{if(ZM&&e.target.closest("#bx img")){ZD=true;lensAt(e);return}if(CURID&&e.target.closest("#bx img")){SX=e.clientX;SY=e.clientY;SD=true}},{passive:true});
+lbE.addEventListener("pointermove",e=>{if(ZD)lensAt(e)},{passive:true});
+lbE.addEventListener("pointerup",e=>{if(ZD){ZD=false;return}if(!SD)return;SD=false;const dx=e.clientX-SX,dy=e.clientY-SY;if(CURID&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)nav(dx<0?1:-1)},{passive:true});
+lbE.addEventListener("pointercancel",()=>{SD=false;ZD=false});
+document.addEventListener("keydown",e=>{if(CURID&&lbE.style.display=="block"){if(e.key=="ArrowRight")nav(1);else if(e.key=="ArrowLeft")nav(-1)}});
+(()=>{const b=document.createElement("button");b.className="btn";b.id="sb";b.setAttribute("aria-label","Sonido activado o desactivado");const up=()=>{b.textContent=SND?"🔊":"🔇"};up();b.onclick=()=>{SND=!SND;try{localStorage.setItem("snd",SND?"1":"0")}catch(e){}up();if(SND)sTap()};document.querySelector("header").appendChild(b)})();
+
+async function addph(id,el){try{const u=await shrink(el.files[0]),x=P.find(y=>y.id==id);if(!x)return;x.g=x.g||[];x.g.push(u);dirt();grid();open_(id,x.g.length);toast("Foto agregada. Falta publicar los cambios")}catch(e){toast("No se pudo leer esa foto")}}
+function delph(id){const x=P.find(y=>y.id==id);if(!x||!(x.g||[]).length||IX<1)return;x.g.splice(IX-1,1);dirt();grid();open_(id,Math.max(0,IX-1));toast("Foto quitada. Falta publicar los cambios")}
+
+function tzm(){ZM=!ZM;const bx=document.getElementById("bx"),L=document.getElementById("lens");bx.classList.toggle("zm",ZM);document.getElementById("zb").classList.toggle("on",ZM);if(!ZM&&L)L.remove();if(ZM&&!HZ){HZ=true;toast("Toca y arrastra sobre la foto para ver con aumento")}}
+function lensAt(e){const im=document.querySelector("#bx img"),bx=document.getElementById("bx");if(!im)return;const r=im.getBoundingClientRect(),b=bx.getBoundingClientRect(),S=150,Z=2.6,px=Math.max(0,Math.min(r.width,e.clientX-r.left)),py=Math.max(0,Math.min(r.height,e.clientY-r.top));let L=document.getElementById("lens");if(!L){L=document.createElement("div");L.id="lens";L.style.backgroundImage='url("'+im.src+'")';bx.appendChild(L)}L.style.backgroundSize=(r.width*Z)+"px "+(r.height*Z)+"px";L.style.backgroundPosition=(-(px*Z-S/2))+"px "+(-(py*Z-S/2))+"px";const top=r.top-b.top;let cx=Math.max(S/2,Math.min(b.width-S/2,r.left-b.left+px)),cy=top+py-95;if(cy-S/2<top)cy=top+py+95;L.style.left=(cx-S/2)+"px";L.style.top=(cy-S/2)+"px"}
+
+async function bk(){const data=JSON.stringify({catalogo:"Quitasol Joyas",fecha:new Date().toISOString(),joyas:P}),name="respaldo-catalogo-quitasol-"+new Date().toISOString().slice(0,10)+".json";try{const d=await claude.use("downloads");if(d){await d.save({filename:name,data});toast("Respaldo guardado");return}}catch(e){if(e&&e.code=="declined")return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Respaldo descargado")}
+
+(()=>{
+const v=document.createElement("div");v.id="fs";
+v.innerHTML='<img alt="" draggable="false"><button class="fx" aria-label="Cerrar">✕</button><span class="fc"></span><div class="fi"><span class="fn"></span><button class="btn sm fd">Ver detalles</button></div>';
+document.body.appendChild(v);
+const im=v.querySelector("img"),fc=v.querySelector(".fc"),fn=v.querySelector(".fn");
+let id=null,ims=[],k=0,s=1,tx=0,ty=0,d0=0,s0=1,sx=0,sy=0,mv=0,last=0;const pt=new Map();
+const ap=()=>{im.style.transform="translate("+tx+"px,"+ty+"px) scale("+s+")"};
+const rs=()=>{s=1;tx=0;ty=0;ap()};
+const opn=()=>v.style.display=="flex";
+function show(){const x=P.find(y=>y.id==id);if(!x)return;ims=[x.i,...(x.g||[])];im.src=ims[k];im.alt=x.n;rs();fc.textContent=ims.length>1?(k+1)+"|"+ims.length:"";fn.textContent=x.n+" · "+F(x.p)}
+function fopen(i,n){id=i;k=n||0;show();v.style.display="flex";pt.clear()}
+function fclose(){v.style.display="none";id=null;im.removeAttribute("src");pt.clear()}
+function step(d){if(ims.length<2)return;k=(k+d+ims.length)%ims.length;show()}
+im.addEventListener("pointerdown",e=>{try{im.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const [a,b]=[...pt.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;s0=s}else{sx=e.clientX;sy=e.clientY;mv=0}});
+im.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId))return;const p=pt.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mv+=Math.abs(dx)+Math.abs(dy);if(pt.size==2){const [a,b]=[...pt.values()];s=Math.max(1,Math.min(6,s0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0));if(s==1){tx=0;ty=0}ap()}else if(s>1){tx+=dx;ty+=dy;ap()}});
+const up=e=>{if(!pt.has(e.pointerId))return;const multi=pt.size>1;pt.delete(e.pointerId);if(pt.size||multi)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(s==1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4){step(dx<0?1:-1);return}if(mv<8){const t=Date.now();if(t-last<320){if(s>1)rs();else{s=2.5;ap()}last=0}else last=t}};
+im.addEventListener("pointerup",up);im.addEventListener("pointercancel",e=>{pt.delete(e.pointerId)});
+im.addEventListener("wheel",e=>{e.preventDefault();s=Math.max(1,Math.min(6,s*(e.deltaY<0?1.2:1/1.2)));if(s==1){tx=0;ty=0}ap()},{passive:false});
+v.addEventListener("click",e=>{if(e.target===v)fclose()});
+v.querySelector(".fx").onclick=fclose;
+v.querySelector(".fd").onclick=()=>{const i=id,n=k;fclose();open_(i,n)};
+let dX=0,dY=0;
+document.addEventListener("pointerdown",e=>{dX=e.clientX;dY=e.clientY},true);
+document.addEventListener("click",e=>{
+if(opn()||Math.abs(e.clientX-dX)+Math.abs(e.clientY-dY)>10)return;
+const g=e.target.closest(".c .cw img");
+if(g&&!e.target.closest(".adm")){e.stopPropagation();e.preventDefault();fopen(g.closest(".c").dataset.id,0);return}
+const m=e.target.closest("#bx .iw img");
+if(m&&!ZM&&CURID){e.stopPropagation();fopen(CURID,IX)}
+},true);
+document.addEventListener("keydown",e=>{if(!opn())return;if(e.key=="Escape"){e.stopPropagation();fclose()}else if(e.key=="ArrowRight"){e.stopPropagation();step(1)}else if(e.key=="ArrowLeft"){e.stopPropagation();step(-1)}},true);
+})();
+
+function ghc(){try{const g=JSON.parse(localStorage.getItem("gh")||"null");return g&&g.r&&g.t?g:null}catch(e){return null}}
+const ghu=g=>"https://api.github.com/repos/"+g.r+"/contents/"+g.f.split("/").map(encodeURIComponent).join("/");
+const ghh=g=>({Authorization:"Bearer "+g.t,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+function b64(t){const by=new TextEncoder().encode(t);let o="";for(let i=0;i<by.length;i+=32768)o+=String.fromCharCode.apply(null,by.subarray(i,i+32768));return btoa(o)}
+async function ghsha(g){const r=await fetch(ghu(g)+"?ref="+encodeURIComponent(g.b),{headers:ghh(g)});if(r.status==404)return null;if(!r.ok)throw r.status;return (await r.json()).sha}
+async function ghpush(doc,g){toast("Guardando en GitHub…",6000);try{const body=b64(doc);for(let n=0;n<2;n++){const sha=await ghsha(g),r=await fetch(ghu(g),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghh(g)),body:JSON.stringify(Object.assign({message:"Actualiza el catálogo desde el administrador",content:body,branch:g.b},sha?{sha}:{}))});if(r.ok){toast("Guardado en GitHub. Netlify actualizará el sitio en 1 o 2 minutos",6000);return}if(r.status==409||r.status==422)continue;throw r.status}toast("GitHub tuvo un conflicto. Intenta de nuevo",5000)}catch(e){toast(e==401||e==403?"La clave de GitHub no sirve o no tiene permiso de escritura":e==404?"No encontré el repositorio o la rama. Revisa los datos en Ajustes":"No se pudo guardar en GitHub. Revisa tu conexión",6000)}}
+function ghui(){const g=ghc()||{b:"main",f:"index.html"};$("#bx").innerHTML=`<h2>GitHub</h2><p class="cat">Los cambios se guardan directo en tu repositorio y Netlify actualiza el sitio solo. La clave se guarda solo en este dispositivo.</p><input id="ghr" placeholder="usuario/repositorio" value="${esc(g.r||"")}" style="${IS}"><input id="ghb" placeholder="Rama (main)" value="${esc(g.b||"main")}" style="${IS}"><input id="ghf" placeholder="Archivo (index.html)" value="${esc(g.f||"index.html")}" style="${IS}"><input id="ght" type="password" autocomplete="off" placeholder="Token de GitHub" value="${esc(g.t||"")}" style="${IS}"><button class="btn m" onclick="ghsave()">Guardar y probar</button>${g.t?`<button class="btn" onclick="ghoff()">Desconectar</button>`:""}<button class="btn l" onclick="adm()">Volver</button>`;$("#lb").style.display="block"}
+async function ghsave(){const g={r:$("#ghr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/$/,""),b:$("#ghb").value.trim()||"main",f:$("#ghf").value.trim().replace(/^\//,"")||"index.html",t:$("#ght").value.trim()};if(!/^[\w.-]+\/[\w.-]+$/.test(g.r)){toast("Escribe el repositorio como usuario/repositorio");return}if(!g.t){toast("Falta el token de GitHub");return}try{const r=await fetch("https://api.github.com/repos/"+g.r,{headers:ghh(g)});if(r.status==401||r.status==403){toast("El token no sirve o no tiene permiso",5000);return}if(r.status==404){toast("No encuentro ese repositorio, o el token no tiene acceso a él",5000);return}if(!r.ok){toast("GitHub respondió con un error. Intenta de nuevo",5000);return}const j=await r.json();if(j.permissions&&j.permissions.push===false){toast("El token solo puede leer. Necesita permiso de escritura en Contents",6000);return}try{localStorage.setItem("gh",JSON.stringify(g))}catch(e){toast("No se pudo guardar en este dispositivo");return}toast("Conectado con "+g.r+". Ahora «Publicar cambios» guarda en GitHub",6000);ghui()}catch(e){toast("No se pudo conectar con GitHub. Revisa tu conexión",5000)}}
+function ghoff(){try{localStorage.removeItem("gh")}catch(e){}toast("GitHub desconectado de este dispositivo");ghui()}
+</script></body></html>
