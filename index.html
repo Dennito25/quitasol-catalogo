@@ -146,6 +146,22 @@ body{padding-bottom:92px}#cb{position:fixed;left:50%;transform:translateX(-50%);
 #lb .cl-it small{display:block;color:var(--mu);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
 #lb .cl-it b{flex:none;font:700 15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #lb .cl-it .cl-x{width:30px;height:30px;font-size:12px}
+#lb .cl-acts{display:flex;gap:8px;margin:2px 0 4px}
+#lb .cl-acts .btn{flex:1;min-width:0;margin:0;font-size:14px;padding:9px 6px;gap:4px;white-space:nowrap}
+#lb .cl-c{background:var(--bg);border:1.5px solid var(--ln);border-radius:16px;padding:10px 12px 8px;margin:0 2px 9px}
+#lb .cl-ch{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+#lb .cl-ch .d{flex:1;min-width:0;font:700 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx)}
+#lb .cl-ch .d small{display:block;font-weight:400;font-size:11.5px;color:var(--mu);margin-top:1px}
+#lb .cl-ch b{flex:none;font:800 19px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--tx)}
+#lb .cl-ch .cl-x{width:32px;height:32px;font-size:13px;border-radius:11px}
+#lb .cl-p{display:flex;align-items:baseline;gap:10px;padding:5px 0;font:15.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-top:1px dotted var(--ln)}
+#lb .cl-p span{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--tx)}
+#lb .cl-p em{font-style:normal;font-size:11.5px;color:var(--mu);margin-left:5px;letter-spacing:.02em}
+#lb .cl-p i{flex:none;font-style:normal;font-size:15px;font-variant-numeric:tabular-nums;color:var(--mu)}
+#lb .cl-a{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dotted var(--ln)}
+#lb .cl-a .d{flex:1;min-width:0;font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx)}
+#lb .cl-a b{flex:none;font:800 18px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#2f4a40}
+#lb .cl-a .cl-x{width:32px;height:32px;font-size:13px;border-radius:11px}
 #lb h3{font:400 24px/1 "Great Vibes",Georgia,cursive;margin:16px 4px 2px}
 /* CLIENTAS-FIN */
 /*XMAS-INICIO (Navidad: para quitarla, borrar este bloque y el bloque XMAS del script, o poner NAVIDAD=false)*/
@@ -502,12 +518,14 @@ function clOne(id){
   </div>
   <div class="cl-est ${s.estado=="pagada"?"pagada":s.estado=="pendiente"?"pendiente":s.estado=="con saldo"?"saldo":""}">${s.estado=="pagada"?"✅ Pagada":s.estado=="pendiente"?"⏳ Pendiente":s.estado=="con saldo"?"🕐 Con saldo":"Sin compras"}</div>
   ${c.prox?`<p class="sd-c">📅 Próximo pago: ${esc(clF(c.prox))}</p>`:""}
-  <button class="btn m cl-big" onclick="clCompra()">➕ Anotar compra</button>
-  <button class="btn m cl-big" onclick="clAbono()">💵 Anotar abono</button>
+  <div class="cl-acts">
+    <button class="btn m" onclick="clCompra()">➕ Anotar compra</button>
+    <button class="btn m" onclick="clAbono()">💵 Anotar abono</button>
+  </div>
   <h3>Compras</h3>
-  ${cs.map(p=>`<div class="cl-it"><div class="d">${clF(p.f)} · ${(p.pz||[]).length} pieza${(p.pz||[]).length==1?"":"s"}<small>${esc((p.pz||[]).map(z=>z.n||z.k).join(", "))}</small></div><b>${clM(p.t)}</b><button class="cl-x" onclick="clDelC('${p.id}')">✕</button></div>`).join("")||'<p class="sd-c">Todavía no le has anotado compras.</p>'}
+  ${cs.map(p=>{const zs=p.pz||[];return `<div class="cl-c"><div class="cl-ch"><span class="d">${clF(p.f)}<small>${zs.length} pieza${zs.length==1?"":"s"}</small></span><b>${clM(p.t)}</b><button class="cl-x" onclick="clDelC('${p.id}')">✕</button></div>${zs.map(z=>`<div class="cl-p"><span>${esc(z.n||z.k||"Pieza")}${z.k?"<em>"+esc(z.k)+"</em>":""}</span><i>${clM(z.p)}</i></div>`).join("")}</div>`}).join("")||'<p class="sd-c">Todavía no le has anotado compras.</p>'}
   <h3>Abonos</h3>
-  ${as.map(a=>`<div class="cl-it"><div class="d">${clF(a.f)}<small>abono</small></div><b>${clM(a.m)}</b><button class="cl-x" onclick="clDelA('${a.id}')">✕</button></div>`).join("")||'<p class="sd-c">Sin abonos anotados.</p>'}
+  ${as.map(a=>`<div class="cl-a"><span class="d">${clF(a.f)}</span><b>${clM(a.m)}</b><button class="cl-x" onclick="clDelA('${a.id}')">✕</button></div>`).join("")||'<p class="sd-c">Sin abonos anotados.</p>'}
   ${clBar()}
   <button class="btn l cl-big" style="margin-top:8px" onclick="clProx()">📅 Próximo pago</button>
   <button class="btn l cl-big" onclick="clEdit()">✏️ Cambiar nombre o teléfono</button>
