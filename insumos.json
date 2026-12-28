@@ -1,6 +1,6 @@
 {
  "v": 1,
- "actualizado": "2026-12-28T01:39:28.130Z",
+ "actualizado": "2026-12-28T01:41:31.327Z",
  "insumos": [
   {
    "id": "ins1",
@@ -114,12 +114,12 @@
   }
  ],
  "resumen": {
-  "vendidas": 38,
-  "sinCosto": 3,
-  "vendido": "710v",
+  "vendidas": 37,
+  "sinCosto": 2,
+  "vendido": "6v8j",
   "costo": "2hfz",
-  "joyas": "4pov",
+  "joyas": "4jwj",
   "insumos": "mqn",
-  "neta": "4927"
+  "neta": "439v"
  }
 }
