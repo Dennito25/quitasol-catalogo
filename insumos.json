@@ -1,49 +1,42 @@
 {
  "v": 1,
- "actualizado": "2026-12-28T00:11:45Z",
- "iva": 19,
+ "actualizado": "2026-12-28T00:13:38Z",
  "insumos": [
   {
    "id": "ins1",
    "n": "Caja expositora de anillos, escritorio, plástico con esponja blanca",
    "f": "2026-12-27",
-   "m": "874",
-   "nota": "Captura: IVA no incluido"
+   "m": "874"
   },
   {
    "id": "ins2",
    "n": "Juego de 4 piezas de herramientas de medición (anillos de medición graduados, mandril)",
    "f": "2026-12-27",
-   "m": "82n",
-   "nota": "Captura: IVA no incluido"
+   "m": "82n"
   },
   {
    "id": "ins3",
    "n": "Eje de corazón ajustable / formador de muñeca para medir pulseras",
    "f": "2026-12-27",
-   "m": "7ky",
-   "nota": "Captura: IVA no incluido"
+   "m": "7ky"
   },
   {
    "id": "ins4",
    "n": "100 bolsas autosellables de plástico, 6x9 cm y 17x25 cm",
    "f": "2026-12-27",
-   "m": "74y",
-   "nota": "Captura: IVA no incluido"
+   "m": "74y"
   },
   {
    "id": "ins5",
    "n": "100 unidades: 50 cartulinas + 50 bolsas OPP para colgar cadenas y aros",
    "f": "2026-12-27",
-   "m": "8pk",
-   "nota": "Captura: IVA no incluido"
+   "m": "8pk"
   },
   {
    "id": "ins6",
    "n": "Juego de 6 piezas de expositor de terciopelo para collares (6 placas de retrato con cuello)",
    "f": "2026-12-27",
-   "m": "dlb",
-   "nota": "Captura: IVA no incluido"
+   "m": "dlb"
   }
  ],
  "resumen": {
@@ -52,9 +45,7 @@
   "vendido": "6mqz",
   "costo": "2ayn",
   "joyas": "4hwb",
-  "insumoSin": "mqn",
-  "insumoCon": "pwe",
-  "netaSin": "419n",
-  "netaCon": "3y3w"
+  "insumos": "mqn",
+  "neta": "419n"
  }
 }

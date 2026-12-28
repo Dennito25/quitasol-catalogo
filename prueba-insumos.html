@@ -359,34 +359,34 @@ function calc(){const el=document.getElementById("calcm"),out=document.getElemen
 function costos(){if(!allowEdit())return;const disponibles=P.filter(x=>!x.a),conCosto=disponibles.filter(x=>mgOf(x)),sinCosto=disponibles.filter(x=>!mgOf(x)),gananciaTotal=conCosto.reduce((a,x)=>a+mgOf(x).m,0),ventasTotal=conCosto.reduce((a,x)=>a+(x.p||0),0);const categorias=[...new Set([...COSTOS_REF.map(r=>r.cat),...disponibles.map(x=>x.c)])];const rows=categorias.map(cat=>{const L=disponibles.filter(x=>x.c==cat),K=L.filter(x=>mgOf(x)),venta=L.reduce((a,x)=>a+(x.p||0),0),costo=K.length?Math.round(K.reduce((a,x)=>a+mgOf(x).co,0)/K.length):null,ganancia=K.reduce((a,x)=>a+mgOf(x).m,0),margen=venta?Math.round(ganancia/venta*100):null;return`<tr><td>${esc(cat)}<small>${K.length} de ${L.length} disponibles con costo</small></td><td>${costo==null?"Pendiente":money(costo)}</td><td>${L.length?money(venta/L.length):"—"}</td><td>${K.length?money(ganancia):"—"}</td><td>${margen==null?"—":margen+"%"}</td></tr>`}).join("");const ordenadas=conCosto.slice().sort((a,b)=>mgOf(b).m-mgOf(a).m||(a.k||"").localeCompare(b.k||""));const itemRow=x=>{const g=mgOf(x);return`<div class="sd-row"><img src="${x.i}" alt=""><div class="sd-t">${esc(x.n)}<small>${x.k?esc(x.k)+" · ":""}${esc(x.c)} · venta ${money(x.p)} · costo ${money(g.co)} · ganancia ${money(g.m)} (${g.pc}%)</small></div></div>`};const missingRow=x=>`<div class="sd-row"><img src="${x.i}" alt=""><div class="sd-t">${esc(x.n)}<small>${x.k?esc(x.k)+" · ":""}${esc(x.c)} · venta ${money(x.p)} · costo pendiente · ganancia pendiente</small></div></div>`;const bajos=ordenadas.filter(x=>mgOf(x).pc<MMIN);const aviso=sinCosto.length?`<div class="calc"><b>Falta el costo de compra de ${sinCosto.length} piezas.</b><small class="sd-c" style="display:block;margin-top:5px">No están incluidas en la ganancia total ni en el orden por ganancia. Pendientes: ${sinCosto.filter(x=>x.c=="Tobilleras").length} tobilleras y ${sinCosto.filter(x=>x.c=="Dijes").length} dijes.</small></div>`:"";const ventaProm=ventasTotal&&conCosto.length?money(ventasTotal/conCosto.length):"—";$("#bx").innerHTML=`<h2>Costos y margen</h2><p class="sd-c">Solo se ve con la clave. El costo de compra no aparece en el catálogo ni en la ficha del cliente. La ganancia usa el precio de venta actual menos el costo de compra y no incluye piezas marcadas como vendidas.</p><div class="calc"><b>Ganancia potencial del catálogo disponible con costo: ${money(gananciaTotal)}</b><small class="sd-c" style="display:block;margin-top:5px">Suma de ${conCosto.length} piezas con costo cargado. Venta promedio actual de esas piezas: ${ventaProm}.</small></div>${aviso}<input class="sd-in" id="calcm" type="number" min="0" inputmode="numeric" placeholder="¿Cuánto quieres invertir? (ej. 50000)" oninput="calc()"><div id="calcr"></div><h2 style="font-size:26px">Resumen por categoría</h2><table class="cs"><tr><th>Categoría</th><th>Costo compra</th><th>Venta promedio</th><th>Ganancia total</th><th>Margen</th></tr>${rows}</table><p class="sd-c" style="text-align:left">La ganancia por categoría suma solo piezas con costo cargado. El promedio de venta usa el precio actual del catálogo.</p><h2 style="font-size:26px">Ganancia por pieza, de mayor a menor</h2><div>${ordenadas.map(itemRow).join("")||'<p class="sd-c">No hay piezas con costo cargado.</p>'}</div>${sinCosto.length?`<h2 style="font-size:26px">Piezas con costo pendiente</h2><div>${sinCosto.map(missingRow).join("")}</div>`:""}<h2 style="font-size:26px">Margen bajo ${MMIN}% (${bajos.length})</h2><div>${bajos.map(itemRow).join("")||'<p class="sd-c">Ninguna.</p>'}</div><button class="btn l" onclick="cl()">Cerrar</button><button class="btn l" onclick="adm()">Volver</button>`;$("#lb").style.display="block";calc()}
 //COSTOS-FIN
 //INSUMOS-INICIO (insumos que se compran para vender: se descuentan una sola vez de la ganancia)
-const INF="insumos.json", IVA19=0.19;
+const INF="insumos.json";
 let IN={insumos:[],actualizado:null},INDIRT=false,INHAS=false;
 function inNorm(){if(!IN||!Array.isArray(IN.insumos))IN={insumos:[],actualizado:null};for(const i of IN.insumos){if(!i.id)i.id="i"+Math.random().toString(36).slice(2,8)}}
 function inM(i){return decC(i.m)||0}
-function inTotales(){const sin=IN.insumos.reduce((a,i)=>a+inM(i),0);return{sin,con:Math.round(sin*(1+IVA19))}}
-function inResumen(){const V=P.filter(x=>x.a),vendido=V.reduce((a,x)=>a+(x.p||0),0),K=V.filter(x=>mgOf(x)),costo=K.reduce((a,x)=>a+mgOf(x).co,0),t=inTotales(),joyas=vendido-costo;return{vendidas:V.length,sinCosto:V.length-K.length,vendido,costo,joyas,sin:t.sin,con:t.con,netaSin:joyas-t.sin,netaCon:joyas-t.con}}
+function inTotales(){const sin=IN.insumos.reduce((a,i)=>a+inM(i),0);return{sin}}
+function inResumen(){const V=P.filter(x=>x.a),vendido=V.reduce((a,x)=>a+(x.p||0),0),K=V.filter(x=>mgOf(x)),costo=K.reduce((a,x)=>a+mgOf(x).co,0),t=inTotales(),joyas=vendido-costo;return{vendidas:V.length,sinCosto:V.length-K.length,vendido,costo,joyas,sin:t.sin,netaSin:joyas-t.sin}}
 async function inLoad(){try{const r=await fetch("./"+INF+"?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.insumos)){IN={insumos:j.insumos,actualizado:j.actualizado||null};INHAS=true;inNorm();try{localStorage.setItem("ins",JSON.stringify(IN))}catch(e){}return true}}}catch(e){}
 try{const s=localStorage.getItem("ins");if(s){const j=JSON.parse(s);if(j&&Array.isArray(j.insumos)){IN={insumos:j.insumos,actualizado:j.actualizado||null};inNorm()}}}catch(e){}
 return false}
-function inJSON(){const r=inResumen();return JSON.stringify({v:1,actualizado:new Date().toISOString(),iva:19,insumos:IN.insumos.map(i=>({id:i.id,n:i.n,f:i.f,m:i.m,...(i.nota?{nota:i.nota}:{})})),resumen:{vendidas:r.vendidas,sinCosto:r.sinCosto,vendido:encC(r.vendido),costo:encC(r.costo),joyas:encC(r.joyas),insumoSin:encC(r.sin),insumoCon:encC(r.con),netaSin:encC(r.netaSin),netaCon:encC(r.netaCon)}},null,1)}
+function inJSON(){const r=inResumen();return JSON.stringify({v:1,actualizado:new Date().toISOString(),insumos:IN.insumos.map(i=>({id:i.id,n:i.n,f:i.f,m:i.m})),resumen:{vendidas:r.vendidas,sinCosto:r.sinCosto,vendido:encC(r.vendido),costo:encC(r.costo),joyas:encC(r.joyas),insumos:encC(r.sin),neta:encC(r.netaSin)}},null,1)}
 function inBar(){const st=INDIRT?"Hay cambios sin publicar":(INHAS?"Guardado":"Sin guardar todavía");return `<div class="cl-bar"><button class="btn m" onclick="inPub()">💾 Publicar costos</button><span class="cl-st">${st}</span></div>`}
 function inFmt(f){return f?clF(f):"—"}
 function insumos(){
 if(!allowEdit())return;
 inNorm();
 const r=inResumen(),t=inTotales();
-const filas=IN.insumos.slice().sort((a,b)=>(b.f||"").localeCompare(a.f||"")).map(i=>`<div class="sd-row"><div class="sd-t">${esc(i.n)}<small>${inFmt(i.f)} · ${esc(i.nota||"precio de publicación, sin IVA")}</small></div><b style="flex:none">${money(inM(i))}</b><button class="sd-b" data-ined="${i.id}" title="Editar">✏️</button><button class="sd-b" data-indel="${i.id}" title="Borrar">🗑️</button></div>`).join("");
+const filas=IN.insumos.slice().sort((a,b)=>(b.f||"").localeCompare(a.f||"")).map(i=>`<div class="sd-row"><div class="sd-t">${esc(i.n)}<small>Compra del ${inFmt(i.f)}</small></div><b style="flex:none">${money(inM(i))}</b><button class="sd-b" data-ined="${i.id}" title="Editar">✏️</button><button class="sd-b" data-indel="${i.id}" title="Borrar">🗑️</button></div>`).join("");
 $("#bx").innerHTML=`<h2>Costos de insumos</h2>
-<p class="sd-c">Lo que compran para vender (exhibidores, medidores, tarjetitas, bolsas, sobres). Se descuenta una sola vez de la ganancia. Cada monto es el que salió en la captura de la compra.</p>
-<div class="calc"><b>Ganancia neta: ${money(r.netaSin)}</b><small class="sd-c" style="display:block;margin-top:5px">Vendido ${money(r.vendido)} − costo de las joyas ${money(r.costo)} − insumos ${money(t.sin)}. Solo como referencia, si a los insumos se les suma IVA 19%: ${money(t.con)} y la ganancia neta quedaría en ${money(r.netaCon)}.</small></div>
+<p class="sd-c">Lo que compran para vender (exhibidores, medidores, tarjetitas, bolsas, sobres). Se descuenta una sola vez de la ganancia.</p>
+<div class="calc"><b>Ganancia neta: ${money(r.netaSin)}</b><small class="sd-c" style="display:block;margin-top:5px">Vendido ${money(r.vendido)} − costo de las joyas ${money(r.costo)} − insumos ${money(t.sin)}.</small></div>
 <table class="cs"><tr><th>Resumen de ganancias</th><th>Monto</th></tr>
 <tr><td>Vendido<small>${r.vendidas} joya${r.vendidas==1?"":"s"} marcada${r.vendidas==1?"":"s"} vendida${r.vendidas==1?"":"s"} a precio de catálogo</small></td><td>${money(r.vendido)}</td></tr>
 <tr><td>− Costo de esas joyas<small>${r.sinCosto?r.sinCosto+" vendida"+(r.sinCosto==1?"":"s")+" sin costo cargado":"todas con costo cargado"}</small></td><td>−${money(r.costo)}</td></tr>
-<tr><td>− Insumos<small>${IN.insumos.length} insumo${IN.insumos.length==1?"":"s"} · ${money(t.sin)} · IVA no incluido en las capturas</small></td><td>−${money(t.sin)}</td></tr>
+<tr><td>− Insumos<small>${IN.insumos.length} insumo${IN.insumos.length==1?"":"s"}</small></td><td>−${money(t.sin)}</td></tr>
 <tr><td><b>= Ganancia neta</b></td><td><b>${money(r.netaSin)}</b></td></tr></table>
 <h2 style="font-size:26px">Insumos (${IN.insumos.length})</h2>
 <div>${filas||'<p class="sd-c">Todavía no hay insumos cargados.</p>'}</div>
-<div class="calc"><b>Total sin IVA: ${money(t.sin)}</b><small class="sd-c" style="display:block;margin-top:5px">Total con IVA 19%: ${money(t.con)} · solo referencia: el costo cargado es el de la captura</small></div>
+<div class="calc"><b>Total insumos: ${money(t.sin)}</b></div>
 <button class="btn m" onclick="inForm('')">➕ Agregar insumo</button>
 ${inBar()}
 <button class="btn l" onclick="cl()">Cerrar</button><button class="btn l" onclick="adm()">Volver</button>`;
@@ -398,8 +398,7 @@ const i=id?IN.insumos.find(x=>x.id==id):null;
 $("#bx").innerHTML=`<h2>${i?"Editar insumo":"Nuevo insumo"}</h2>
 <label class="lb">Nombre</label><input id="inn" class="sd-in" placeholder="Ej: Caja expositora de anillos" value="${i?esc(i.n):""}" autocomplete="off">
 <label class="lb">Fecha de compra</label><input id="inf" class="sd-in" type="date" value="${i&&i.f?i.f:clToday()}">
-<label class="lb">Monto (el que salió en la captura, sin IVA)</label><input id="inm" class="sd-in" type="number" min="0" inputmode="numeric" placeholder="Ej: 2705" value="${i?inM(i):""}">
-<p class="sd-c">El monto va tal como sale en la publicación (IVA no incluido). Abajo, en el resumen, se ve también el total con IVA 19% solo como referencia.</p>
+<label class="lb">Monto</label><input id="inm" class="sd-in" type="number" min="0" inputmode="numeric" placeholder="Ej: 2705" value="${i?inM(i):""}">
 <button class="btn m" onclick="inSave('${id||""}')">Guardar insumo</button>
 <button class="btn l" onclick="insumos()">Volver</button>`;
 setTimeout(()=>{const e=$("#inn");if(e)e.focus()},80);
@@ -411,7 +410,7 @@ if(!n){toast("Escribe el nombre del insumo");return}
 if(!(mv>0)){toast("Escribe el monto");return}
 inNorm();
 if(id){const i=IN.insumos.find(x=>x.id==id);if(i){i.n=n;i.f=f;i.m=encC(mv)}}
-else IN.insumos.push({id:"i"+Date.now().toString(36),n,f,m:encC(mv),nota:"Captura: IVA no incluido"});
+else IN.insumos.push({id:"i"+Date.now().toString(36),n,f,m:encC(mv)});
 INDIRT=true;insumos();toast("Insumo guardado. Falta publicar");
 }
 function inDel(id){
