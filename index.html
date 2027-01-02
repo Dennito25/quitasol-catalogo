@@ -461,7 +461,7 @@ inLoad();
 //INSUMOS-FIN
 
 //XMAS-INICIO (Navidad. Para quitarla: cambiar true por false, o borrar este bloque y el bloque XMAS del css)
-(function(){const NAVIDAD=true;if(!NAVIDAD)return;const d=document,h=d.documentElement;
+(function(){const NAVIDAD=false;if(!NAVIDAD)return;const d=document,h=d.documentElement;
 const ins=(el,html,pos)=>el&&el.insertAdjacentHTML(pos,html);
 ins(d.querySelector("header"),'<i class="xm xm-wr"></i><i class="xm xm-tr"></i>',"beforeend");
 ins(d.querySelector("header .t"),'<span class="xm-sal">🎅 ¡Feliz Navidad! 🎄</span>',"beforeend");
